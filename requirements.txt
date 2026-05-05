@@ -1,0 +1,31 @@
+# Core ML
+transformers==4.47.0
+datasets==3.2.0
+accelerate==1.2.1
+evaluate==0.4.3
+tokenizers==0.21.0
+safetensors==0.5.2
+
+# PyTorch (CPU-only — see CLAUDE.md Section 7)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0+cpu
+
+# Classical ML (Phase 2 baseline + class-weight computation)
+scikit-learn==1.5.2
+numpy==2.2.4
+pandas==2.2.3
+joblib==1.4.2
+
+# Notebooks + viz
+jupyterlab==4.2.5
+matplotlib==3.9.2
+seaborn==0.13.2
+
+# API (Phase 4 — listed now so one install covers everything)
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+
+# Testing
+pytest==8.3.3
+httpx==0.27.2  # required by FastAPI's TestClient (Starlette >= 0.21 uses httpx as HTTP transport)

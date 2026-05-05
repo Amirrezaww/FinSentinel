@@ -1,0 +1,1 @@
+"""FinSentinel: Financial sentiment classification."""

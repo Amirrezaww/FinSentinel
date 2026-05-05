@@ -1,0 +1,16 @@
+{
+  "test_weighted_f1": 0.9740137641583706,
+  "test_macro_f1": 0.9652804566170903,
+  "test_per_class_f1": {
+    "negative": 0.9583333333333334,
+    "neutral": 0.987012987012987,
+    "positive": 0.9504950495049505
+  },
+  "best_val_weighted_f1": 0.9633508439913099,
+  "epochs_run": 4,
+  "seed": 42,
+  "transformers_version": "4.47.0",
+  "torch_version": "2.6.0+cpu",
+  "trained_on": "local-cpu",
+  "baseline_test_weighted_f1": 0.8657
+}

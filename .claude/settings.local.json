@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import json,sys; nb=json.load\\(sys.stdin\\); [print\\(f'Cell {i}:', json.dumps\\(c.get\\('outputs',[]\\)\\)\\) for i,c in enumerate\\(nb['cells']\\) if any\\(o.get\\('output_type'\\)=='error' for o in c.get\\('outputs',[]\\)\\)]\")",
+      "Bash(python -c ' *)"
+    ]
+  }
+}

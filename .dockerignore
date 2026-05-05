@@ -1,0 +1,25 @@
+# Python artefacts
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Dev-only directories (not needed at runtime)
+notebooks/
+data/
+results/
+tests/
+
+# Baseline model — only FinBERT is used by the API
+models/baseline_tfidf_logreg.joblib
+
+# Repo metadata
+.git/
+.gitignore
+
+# Documentation
+*.md
+
+# Secrets / local config
+.env

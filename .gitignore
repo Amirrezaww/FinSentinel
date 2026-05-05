@@ -1,0 +1,31 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model weights (too large for git; use save_pretrained on Colab + manual transfer)
+models/finbert-finsentinel/
+models/checkpoint-*/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets
+.env
+*.env
+
+# Build / packaging
+build/
+dist/
+*.egg
