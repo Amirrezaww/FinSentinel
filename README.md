@@ -1,6 +1,8 @@
 # FinSentinel — Financial Sentiment Classifier
 
-> End-to-end NLP pipeline: TF-IDF baseline → FinBERT fine-tuning → FastAPI → Docker → AWS Lambda
+> End-to-end NLP pipeline: TF-IDF baseline → FinBERT fine-tuning → FastAPI → Docker → AWS EC2
+
+**Live API:** `http://18.132.157.150:8000/docs`
 
 ![Python](https://img.shields.io/badge/python-3.10+-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.6-orange)
@@ -55,7 +57,7 @@ flowchart TD
     J --> K[src/api.py\nFastAPI\n/health /predict /predict/batch]
     K --> L[Dockerfile\npython:3.10-slim\nself-contained image]
     L --> M[Amazon ECR\nContainer Registry]
-    M --> N[AWS Lambda\nContainer Image\nAPI Gateway → HTTP]
+    M --> N[AWS EC2 t3.small\nDocker container\nport 8000]
 ```
 
 ---
@@ -200,7 +202,7 @@ docker run -p 8000:8000 finsentinel:latest
 curl http://localhost:8000/health
 ```
 
-### Deploy to AWS Lambda (container image)
+### Deploy to AWS EC2 (container image)
 
 ```bash
 # 1. Authenticate Docker to ECR
@@ -214,19 +216,23 @@ aws ecr create-repository --repository-name finsentinel --region eu-west-2
 docker tag finsentinel:latest <account-id>.dkr.ecr.eu-west-2.amazonaws.com/finsentinel:latest
 docker push <account-id>.dkr.ecr.eu-west-2.amazonaws.com/finsentinel:latest
 
-# 4. Create Lambda function (console or CLI)
-#    Runtime: Container image
-#    Image URI: <account-id>.dkr.ecr.eu-west-2.amazonaws.com/finsentinel:latest
-#    Memory: 3008 MB  (model weights require ~2 GB)
-#    Timeout: 30 s
+# 4. Launch EC2 t3.small (2 GB RAM — required for FinBERT) with 20 GB root volume
+aws ec2 run-instances \
+  --image-id ami-0e294ce625e6437e2 \
+  --instance-type t3.small \
+  --key-name <your-key> \
+  --security-group-ids <sg-id> \
+  --region eu-west-2 \
+  --block-device-mappings "DeviceName=/dev/xvda,Ebs={VolumeSize=20}"
 
-# 5. Add API Gateway trigger
-#    Type: HTTP API  →  maps all routes to the Lambda function
+# 5. On the instance: install Docker, pull image, run
+sudo dnf install -y docker && sudo systemctl start docker
+aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin <account-id>.dkr.ecr.eu-west-2.amazonaws.com
+docker pull <account-id>.dkr.ecr.eu-west-2.amazonaws.com/finsentinel:latest
+docker run -d -p 8000:8000 --restart unless-stopped <account-id>.dkr.ecr.eu-west-2.amazonaws.com/finsentinel:latest
 ```
 
-> **Cold start note:** The model is loaded once at process startup (`lifespan` event in `api.py`), not per request. Within a warm Lambda execution context, inference latency is <100 ms. Cold starts take ~8–12 s (model load from memory).
-
-> **Cost:** AWS free tier includes 1M Lambda requests/month and 400,000 GB-seconds of compute — enough to run this portfolio project at essentially zero cost.
+> **Cost:** t3.small costs ~$0.023/hr. Stop the instance when not in use — `--restart unless-stopped` restarts the container automatically on next boot.
 
 ---
 
@@ -241,7 +247,7 @@ docker push <account-id>.dkr.ecr.eu-west-2.amazonaws.com/finsentinel:latest
 | API | FastAPI + Pydantic | Async, type-safe, auto-generates OpenAPI docs |
 | Serialisation | `safetensors` (model), `joblib` (sklearn) | Safe; no arbitrary code execution on load |
 | Container | Docker on `python:3.10-slim` | Reproducible; ready for ECR/Lambda |
-| Cloud | AWS Lambda + ECR + API Gateway | Serverless; free-tier friendly for portfolio use |
+| Cloud | AWS EC2 (t3.small) + ECR | Always-warm; no cold starts; ~$0.023/hr |
 | Testing | pytest + HTTPX TestClient | Validation tests always run; inference tests skip if model absent |
 
 ---
