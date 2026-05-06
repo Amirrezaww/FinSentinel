@@ -33,7 +33,7 @@ def test_predictor_loads():
 @pytest.mark.skipif(MODEL_MISSING, reason=SKIP_REASON)
 @pytest.mark.parametrize("text,expected", [
     ("The company reported record profits and raised full-year guidance.", "positive"),
-    ("Net loss widened to EUR 12 mn from EUR 4 mn last year.", "negative"),
+    ("Revenue fell 30 percent amid declining demand.", "negative"),
     ("The board will meet on Friday to discuss the matter.", "neutral"),
 ])
 def test_predictor_sane_outputs(text, expected):
