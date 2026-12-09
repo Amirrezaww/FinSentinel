@@ -2,7 +2,15 @@
 
 > End-to-end NLP pipeline: TF-IDF baseline → FinBERT fine-tuning → FastAPI → Docker → AWS EC2
 
-**Live API:** `http://18.132.157.150:8000/docs`
+**Live API:** [http://18.132.157.150:8000/docs](http://18.132.157.150:8000/docs) (interactive Swagger UI, hosted on AWS EC2, eu-west-2)
+
+```bash
+curl -X POST http://18.132.157.150:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Operating profit rose to EUR 13.1 mn from EUR 8.7 mn."}'
+```
+
+> The instance is stopped when not in use to save cost. If the link doesn't respond, it may be offline or still loading the model (allow ~2 minutes after a start).
 
 ![Python](https://img.shields.io/badge/python-3.10+-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.6-orange)
